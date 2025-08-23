@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Mini Project</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+
+      --c1: 220 92% 58%;
+      --c2: 200 100% 55%;
+      --c3: 160 90% 45%;
+
+      --bg1: 220 30% 98%;
+      --bg2: 220 35% 95%;
+      --text: 230 22% 15%;
+      --muted: 230 10% 40%;
+      --card-bg: rgba(255, 255, 255, 0.6);
+      --border-soft: 220 15% 85%;
+      --ring: 220 92% 58%;
+      --shadow-lg: 0 20px 60px hsl(220 30% 20% / 0.15), 0 2px 8px hsl(220 30% 20% / 0.08);
+      --shadow-md: 0 10px 28px hsl(220 30% 20% / 0.12), 0 2px 6px hsl(220 30% 20% / 0.06);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg1: 222 28% 10%;
+        --bg2: 222 26% 6%;
+        --text: 0 0% 98%;
+        --muted: 220 12% 70%;
+        --card-bg: rgba(15, 20, 29, 0.55);
+        --border-soft: 220 12% 22%;
+        --shadow-lg: 0 30px 80px hsl(210 40% 2% / 0.5), 0 2px 10px hsl(210 40% 2% / 0.25);
+        --shadow-md: 0 16px 40px hsl(210 40% 2% / 0.4), 0 2px 8px hsl(210 40% 2% / 0.2);
+      }
+    }
+
+    html {
+      background:
+        radial-gradient(1200px 600px at -10% -20%, hsl(var(--c1) / 0.18), transparent 60%),
+        radial-gradient(900px 500px at 110% -10%, hsl(var(--c2) / 0.18), transparent 60%),
+        radial-gradient(1100px 700px at 50% 120%, hsl(var(--c3) / 0.16), transparent 60%),
+        linear-gradient(180deg, hsl(var(--bg1)), hsl(var(--bg2)));
+      background-attachment: fixed;
+      min-height: 100%;
+      animation: bgFloat 28s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgFloat {
+      0% { background-position: 0% 0%, 100% 0%, 50% 100%, 0 0; }
+      100% { background-position: 10% 5%, 95% 6%, 48% 110%, 0 0; }
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: hsl(var(--text));
+      margin: 2rem auto;
+      max-width: 980px;
+      line-height: 1.5;
+      position: relative;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image:
+        radial-gradient(circle at 25% 20%, #000 0.5px, transparent 0.6px),
+        radial-gradient(circle at 75% 80%, #000 0.5px, transparent 0.6px);
+      background-size: 26px 26px, 22px 22px;
+      mix-blend-mode: multiply;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem 0;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      font-size: clamp(1.8rem, 1.1rem + 2.2vw, 2.8rem);
+      background: conic-gradient(from 160deg, hsl(var(--c1)), hsl(var(--c2)), hsl(var(--c3)));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 10px 30px hsl(0 0% 0% / 0.15));
+      position: relative;
+    }
+
+    h1::after {
+      content: "";
+      position: absolute;
+      inset: -8px -6px -10px;
+      background: radial-gradient(40% 60% at 30% 20%, hsl(var(--c1) / 0.18), transparent 60%),
+                  radial-gradient(50% 60% at 80% 60%, hsl(var(--c2) / 0.16), transparent 60%);
+      filter: blur(28px);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    p {
+      margin: 0.2rem 0 1rem;
+      color: hsl(var(--muted));
+    }
+
+    body > div:not(#output) {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+      flex-wrap: wrap;
+      padding: 0.75rem;
+      border-radius: 14px;
+      background:
+        linear-gradient(180deg, hsl(var(--bg2) / 0.35), hsl(var(--bg2) / 0.15)) padding-box,
+        linear-gradient(140deg, hsl(var(--c1) / 0.45), hsl(var(--c2) / 0.45), hsl(var(--c3) / 0.45)) border-box;
+      border: 1px solid transparent;
+      box-shadow: var(--shadow-md);
+      backdrop-filter: saturate(130%) blur(10px);
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      position: relative;
+      transform: translateZ(0);
+      transition: transform 180ms ease, filter 180ms ease, box-shadow 180ms ease, background 300ms ease;
+      color: white;
+      box-shadow: 0 10px 24px hsl(220 40% 10% / 0.25), inset 0 1px 0 hsl(0 0% 100% / 0.2);
+    }
+
+    #runBtn {
+      background: linear-gradient(135deg, hsl(var(--c1)), hsl(var(--c2)));
+    }
+    #clearBtn {
+      background: linear-gradient(135deg, hsl(210 80% 52%), hsl(210 90% 45%));
+    }
+
+    #runBtn::before {
+      content: "▶";
+      margin-right: 0.55rem;
+      filter: drop-shadow(0 0 1px hsla(0,0%,0%,0.3));
+    }
+    #clearBtn::before {
+      content: "✖";
+      margin-right: 0.55rem;
+      filter: drop-shadow(0 0 1px hsla(0,0%,0%,0.3));
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.03);
+      box-shadow: 0 16px 28px hsl(220 40% 10% / 0.28), inset 0 1px 0 hsl(0 0% 100% / 0.2);
+    }
+    button:active { transform: translateY(0); filter: brightness(0.98); }
+
+    button:focus-visible {
+      outline: none;
+      box-shadow:
+        0 0 0 3px hsl(var(--ring) / 0.65),
+        0 0 0 6px hsl(var(--ring) / 0.25),
+        0 12px 24px hsl(220 40% 10% / 0.25);
+    }
+
+    #output {
+      display: grid;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    #output section {
+      position: relative;
+      border-radius: 16px;
+      padding: 1.1rem 1.1rem 1.15rem;
+      border: 1px solid transparent;
+      background:
+        linear-gradient(180deg, var(--card-bg), color-mix(in oklab, var(--card-bg) 92%, transparent)) padding-box,
+        linear-gradient(135deg, hsl(var(--c1) / 0.5), hsl(var(--c2) / 0.5), hsl(var(--c3) / 0.5)) border-box;
+      box-shadow: var(--shadow-lg);
+      backdrop-filter: saturate(140%) blur(12px);
+      overflow: hidden;
+
+      opacity: 0;
+      transform: translateY(12px) scale(0.99);
+      animation: cardIn 700ms cubic-bezier(.2,.7,0,1) forwards;
+    }
+
+    #output section::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        linear-gradient(120deg, transparent 0%, hsl(var(--c1) / 0.07) 20%, hsl(var(--c2) / 0.07) 50%, hsl(var(--c3) / 0.07) 80%, transparent 100%);
+      mix-blend-mode: overlay;
+      opacity: 0.6;
+    }
+
+    #output section:nth-child(1) { animation-delay: 100ms; }
+    #output section:nth-child(2) { animation-delay: 180ms; }
+    #output section:nth-child(3) { animation-delay: 260ms; }
+    #output section:nth-child(4) { animation-delay: 340ms; }
+    #output section:nth-child(5) { animation-delay: 420ms; }
+    #output section:hover {
+      transform: translateY(-2px) scale(1.003);
+    }
+
+    #output section h2 {
+      margin: 0 0 0.6rem 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.2px;
+      font-weight: 800;
+      background: linear-gradient(120deg, hsl(var(--c1)), hsl(var(--c2)));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    #output section ul {
+      margin: 0.2rem 0 0.2rem 1.1rem;
+      padding: 0;
+    }
+    #output section li { margin: 0.25rem 0; }
+
+    code, pre {
+      font-family: var(--mono);
+      border-radius: 10px;
+    }
+
+    code {
+      padding: 0.18rem 0.45rem;
+      background:
+        linear-gradient(180deg, hsl(0 0% 100% / 0.6), hsl(0 0% 100% / 0.5));
+      border: 1px dashed hsl(var(--border-soft));
+    }
+
+    @media (prefers-color-scheme: dark) {
+      code {
+        background:
+          linear-gradient(180deg, hsl(222 15% 18% / 0.9), hsl(222 12% 15% / 0.9));
+        border-color: hsl(var(--border-soft));
+      }
+    }
+
+    pre {
+      margin: 0.35rem 0 0;
+      padding: 0.7rem 0.75rem;
+      background:
+        radial-gradient(120% 140% at 10% 0%, hsl(var(--c1) / 0.06), transparent 35%),
+        radial-gradient(120% 140% at 100% 0%, hsl(var(--c2) / 0.06), transparent 40%),
+        linear-gradient(180deg, hsl(0 0% 100% / 0.65), hsl(0 0% 100% / 0.55));
+      border: 1px solid hsl(var(--border-soft));
+      box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.3);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      pre {
+        background:
+          radial-gradient(120% 140% at 10% 0%, hsl(var(--c1) / 0.09), transparent 35%),
+          radial-gradient(120% 140% at 100% 0%, hsl(var(--c2) / 0.09), transparent 40%),
+          linear-gradient(180deg, hsl(222 16% 16% / 0.95), hsl(222 14% 12% / 0.95));
+        border-color: hsl(var(--border-soft));
+        box-shadow: inset 0 1px 0 hsl(0 0% 100% / 0.05);
+      }
+    }
+
+    small { color: hsl(var(--muted)); opacity: 0.95; }
+
+    button, #output section, code, pre {
+      transition: background 300ms ease, box-shadow 300ms ease, transform 200ms ease, opacity 300ms ease;
+    }
+
+    @keyframes cardIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Fruit & Number Analyzer</h1>
+  <p>Click start, follow the prompts, then view details below.</p>
+  <div>
+    <button id="runBtn">Start</button>
+    <button id="clearBtn">Clear</button>
+  </div>
+  <div id="output" aria-live="polite"></div>
+
+  <script type="text/javascript">
+    "use strict";
+
+    const BASE_NUMBER = 42;
+
+    function greetUser(name) {
+      var msg = "Hello, " + name + "!";
+      console.log(msg);
+      return msg;
+    }
+
+    function escapeHtml(str) {
+      var s = (str == null) ? "" : String(str);
+      return s.replace(/[&<>"']/g, function(ch) {
+        switch (ch) {
+          case "&": return "&amp;";
+          case "<": return "&lt;";
+          case ">": return "&gt;";
+          case "\"": return "&quot;";
+          case "'": return "&#39;";
+          default: return ch;
+        }
+      });
+    }
+
+    function promptForNumber(message) {
+      while (true) {
+        var value = prompt(message);
+        if (value === null) return 0; 
+        value = value.trim().replace(",", ".");
+        var n = Number(value);
+        if (!isNaN(n)) return n;
+        alert("Please enter a valid number.");
+      }
+    }
+
+    function runDemo() {
+      var output = document.getElementById("output");
+      output.innerHTML = "";
+
+      var rawName = prompt("What's your name?");
+      var name = (rawName && rawName.trim()) ? rawName.trim() : "Guest";
+      var userNumber = promptForNumber("Enter a number:");
+
+      var sum = BASE_NUMBER + userNumber;
+      var difference = BASE_NUMBER - userNumber;
+      var product = BASE_NUMBER * userNumber;
+      var quotient = BASE_NUMBER / userNumber; 
+
+      console.log("--- Arithmetic Results ---");
+      console.log("Name:", name);
+      console.log("BASE_NUMBER:", BASE_NUMBER);
+      console.log("User Number:", userNumber);
+      console.log("Sum:", sum);
+      console.log("Difference:", difference);
+      console.log("Product:", product);
+      console.log("Quotient:", quotient);
+
+      var sentence = prompt("Enter a short sentence:") || "";
+      var upper = sentence.toUpperCase();
+      var lower = sentence.toLowerCase();
+
+      var signIf;
+      if (userNumber > 0) signIf = "positive";
+      else if (userNumber < 0) signIf = "negative";
+      else signIf = "zero";
+
+      var signTernary = (userNumber > 0) ? "positive" : ((userNumber < 0) ? "negative" : "zero");
+
+      var range = [];
+      if (userNumber >= 1) {
+        for (var i = 1; i <= userNumber; i++) {
+          range.push(i);
+        }
+      } else if (userNumber <= -1) {
+        for (var j = 1; j >= userNumber; j--) {
+          range.push(j);
+        }
+      }
+
+      var countdown = [];
+      var w = 5;
+      while (w >= 0) {
+        countdown.push(w);
+        w--;
+      }
+
+      var fruits = [];
+      for (var k = 1; k <= 3; k++) {
+        var f = prompt("Enter favorite fruit #" + k + ":");
+        fruits.push((f && f.trim()) ? f.trim() : "(empty)");
+      }
+
+      var greeting = greetUser(name);
+
+      var html = "";
+
+      html += "<section>";
+      html += "<h2>1) Variables & Constants, Arithmetic</h2>";
+      html += "<ul>";
+      html += "<li>Name: <strong>" + escapeHtml(name) + "</strong></li>";
+      html += "<li>BASE_NUMBER: <code>" + BASE_NUMBER + "</code></li>";
+      html += "<li>User Number: <code>" + userNumber + "</code></li>";
+      html += "<li>Sum: <code>" + sum + "</code></li>";
+      html += "<li>Difference: <code>" + difference + "</code></li>";
+      html += "<li>Product: <code>" + product + "</code></li>";
+      html += "<li>Quotient: <code>" + quotient + "</code></li>";
+      html += "</ul>";
+      html += "<small>(Arithmetic results also logged to the console)</small>";
+      html += "</section>";
+
+      html += "<section>";
+      html += "<h2>2) Strings & String Methods</h2>";
+      html += "<p>Original: <code>" + escapeHtml(sentence) + "</code></p>";
+      html += "<p>Uppercase: <code>" + escapeHtml(upper) + "</code></p>";
+      html += "<p>Lowercase: <code>" + escapeHtml(lower) + "</code></p>";
+      html += "</section>";
+
+      html += "<section>";
+      html += "<h2>3) If Statements & Ternary Operator</h2>";
+      html += "<p>If statement says your number is: <strong>" + signIf + "</strong></p>";
+      html += "<p>Ternary says: <strong>" + signTernary + "</strong></p>";
+      html += "</section>";
+
+      html += "<section>";
+      html += "<h2>4) Loops</h2>";
+      html += "<p>For loop (1 → your number):</p>";
+      html += "<pre>" + (range.length ? range.join(", ") : "(no numbers to display for this input)") + "</pre>";
+      html += "<p>While loop countdown from 5:</p>";
+      html += "<pre>" + countdown.join(", ") + "</pre>";
+      html += "</section>";
+
+      html += "<section>";
+      html += "<h2>5) Functions & Arrays</h2>";
+      html += "<p>greetUser(name): <strong>" + escapeHtml(greeting) + "</strong></p>";
+      html += "<p>Your 3 favorite fruits:</p>";
+      html += "<pre>[ " + fruits.map(escapeHtml).join(", ") + " ]</pre>";
+      html += "</section>";
+
+      output.innerHTML = html;
+    }
+
+    document.getElementById("runBtn").addEventListener("click", runDemo);
+    document.getElementById("clearBtn").addEventListener("click", function () {
+      document.getElementById("output").innerHTML = "";
+      console.clear();
+    });
+  </script>
+</body>
+</html>
